@@ -42,6 +42,31 @@ Route::post('/departamentos', function () {
     $codigo = request('codigo');
     $denominacion = request('denominacion');
 
+    $errores = [];
+
+    if (empty($codigo)) {
+        $errores['codigo'] = 'El código es obligatorio.';
+    } elseif (mb_strlen($codigo) !== 2 || !ctype_digit($codigo)) {
+        $errores['codigo'] = 'El código debe tener 2 dígitos.';
+    } else {
+        $departamentos = DB::select('SELECT * FROM departamentos WHERE codigo = ?', [$codigo]);
+        if (count($departamentos) > 0) {
+            $errores['codigo'] = 'El código ya existe.';
+        }
+    }
+
+    if (empty($denominacion)) {
+        $errores['denominacion'] = 'La denominación es obligatoria.';
+    } elseif (mb_strlen($denominacion) > 255) {
+        $errores['denominacion'] = 'La denominación no puede tener más de 255 caracteres.';
+    }
+
+    if (!empty($errores)) {
+        return redirect()->back()
+            ->withErrors($errores)
+            ->withInput();
+    }
+
     DB::insert('INSERT INTO departamentos (codigo, denominacion)
                 VALUES (?, ?)', [
         $codigo,
@@ -70,6 +95,33 @@ Route::get('/departamentos/{id}/edit', function ($id) {
 Route::put('/departamentos/{id}', function ($id) {
     $codigo = request('codigo');
     $denominacion = request('denominacion');
+
+    $errores = [];
+
+    if (empty($codigo)) {
+        $errores['codigo'] = 'El código es obligatorio.';
+    } elseif (mb_strlen($codigo) !== 2 || !ctype_digit($codigo)) {
+        $errores['codigo'] = 'El código debe tener 2 dígitos.';
+    } else {
+        $departamentos = DB::select('SELECT *
+                                       FROM departamentos
+                                      WHERE codigo = ? AND id != ?', [$codigo, $id]);
+        if (count($departamentos) > 0) {
+            $errores['codigo'] = 'Ya existe otro departamento con ese código.';
+        }
+    }
+
+    if (empty($denominacion)) {
+        $errores['denominacion'] = 'La denominación es obligatoria.';
+    } elseif (mb_strlen($denominacion) > 255) {
+        $errores['denominacion'] = 'La denominación no puede tener más de 255 caracteres.';
+    }
+
+    if (!empty($errores)) {
+        return redirect()->back()
+            ->withErrors($errores)
+            ->withInput();
+    }
 
     DB::update('UPDATE departamentos
                    SET codigo = ?,
