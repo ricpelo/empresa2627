@@ -1,6 +1,6 @@
 <x-layouts.app>
     <h1>Editar departamento</h1>
-    <form action="/departamentos/{{ $departamento->id }}" method="post">
+    <form action="{{ route('departamentos.update', $departamento->id) }}" method="post">
         @csrf
         @method('PUT')
         <label for="codigo">Código:</label>

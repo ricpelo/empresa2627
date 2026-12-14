@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -32,54 +33,31 @@ Route::get('/departamentos', function () {
     return view('departamentos.index', [
         'departamentos' => $departamentos,
     ]);
-});
+})->name('departamentos.index');
 
 Route::get('/departamentos/create', function () {
     return view('departamentos.create');
-});
+})->name('departamentos.create');
 
-Route::post('/departamentos', function () {
-    $codigo = request('codigo');
-    $denominacion = request('denominacion');
-
-    $errores = [];
-
-    if (empty($codigo)) {
-        $errores['codigo'] = 'El código es obligatorio.';
-    } elseif (mb_strlen($codigo) !== 2 || !ctype_digit($codigo)) {
-        $errores['codigo'] = 'El código debe tener 2 dígitos.';
-    } else {
-        $departamentos = DB::select('SELECT * FROM departamentos WHERE codigo = ?', [$codigo]);
-        if (count($departamentos) > 0) {
-            $errores['codigo'] = 'El código ya existe.';
-        }
-    }
-
-    if (empty($denominacion)) {
-        $errores['denominacion'] = 'La denominación es obligatoria.';
-    } elseif (mb_strlen($denominacion) > 255) {
-        $errores['denominacion'] = 'La denominación no puede tener más de 255 caracteres.';
-    }
-
-    if (!empty($errores)) {
-        return redirect()->back()
-            ->withErrors($errores)
-            ->withInput();
-    }
+Route::post('/departamentos', function (Request $request) {
+    $validated = $request->validate([
+        'codigo' => 'required|digits:2|unique:departamentos,codigo',
+        'denominacion' => 'required|max:255',
+    ]);
 
     DB::insert('INSERT INTO departamentos (codigo, denominacion)
                 VALUES (?, ?)', [
-        $codigo,
-        $denominacion,
+        $validated['codigo'],
+        $validated['denominacion'],
     ]);
 
-    return redirect('/departamentos');
-});
+    return redirect()->route('departamentos.index');
+})->name('departamentos.store');
 
 Route::delete('/departamentos/{id}', function ($id) {
     DB::delete('DELETE FROM departamentos WHERE id = ?', [$id]);
-    return redirect('/departamentos');
-});
+    return redirect()->route('departamentos.index');
+})->name('departamentos.destroy');
 
 Route::get('/departamentos/{id}/edit', function ($id) {
     $departamentos = DB::select('SELECT * FROM departamentos WHERE id = ?', [$id]);
@@ -90,50 +68,25 @@ Route::get('/departamentos/{id}/edit', function ($id) {
     return view('departamentos.edit', [
         'departamento' => $departamento,
     ]);
-});
+})->name('departamentos.edit');
 
 Route::put('/departamentos/{id}', function ($id) {
-    $codigo = request('codigo');
-    $denominacion = request('denominacion');
-
-    $errores = [];
-
-    if (empty($codigo)) {
-        $errores['codigo'] = 'El código es obligatorio.';
-    } elseif (mb_strlen($codigo) !== 2 || !ctype_digit($codigo)) {
-        $errores['codigo'] = 'El código debe tener 2 dígitos.';
-    } else {
-        $departamentos = DB::select('SELECT *
-                                       FROM departamentos
-                                      WHERE codigo = ? AND id != ?', [$codigo, $id]);
-        if (count($departamentos) > 0) {
-            $errores['codigo'] = 'Ya existe otro departamento con ese código.';
-        }
-    }
-
-    if (empty($denominacion)) {
-        $errores['denominacion'] = 'La denominación es obligatoria.';
-    } elseif (mb_strlen($denominacion) > 255) {
-        $errores['denominacion'] = 'La denominación no puede tener más de 255 caracteres.';
-    }
-
-    if (!empty($errores)) {
-        return redirect()->back()
-            ->withErrors($errores)
-            ->withInput();
-    }
+    $validated = request()->validate([
+        'codigo' => 'required|digits:2|unique:departamentos,codigo,' . $id,
+        'denominacion' => 'required|max:255',
+    ]);
 
     DB::update('UPDATE departamentos
                    SET codigo = ?,
                        denominacion = ?
                  WHERE id = ?', [
-        $codigo,
-        $denominacion,
+        $validated['codigo'],
+        $validated['denominacion'],
         $id,
     ]);
 
-    return redirect('/departamentos');
-});
+    return redirect()->route('departamentos.index');
+})->name('departamentos.update');
 
 Route::get('/empleados', function () {
     $empleados = DB::select('SELECT empleados.*, codigo, denominacion
@@ -143,4 +96,4 @@ Route::get('/empleados', function () {
     return view('empleados.index', [
         'empleados' => $empleados,
     ]);
-});
+})->name('empleados.index');

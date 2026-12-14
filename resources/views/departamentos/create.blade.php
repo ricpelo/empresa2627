@@ -9,7 +9,7 @@
             </ul>
         </div>
     @endif
-    <form action="/departamentos" method="post">
+    <form action="{{ route('departamentos.store') }}" method="post">
         @csrf
         <label for="codigo">Código</label>
         <input type="text" name="codigo" id="codigo" value="{{ old('codigo') }}">
