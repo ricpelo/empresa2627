@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DepartamentosController;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,65 +29,28 @@ Route::get('/misaludo/{nombre}/{apellidos?}', function ($nombre, $apellidos = 'L
     ]);
 });
 
-Route::get('/departamentos', function () {
-    $departamentos = DB::select('SELECT * FROM departamentos ORDER BY codigo');
-    return view('departamentos.index', [
-        'departamentos' => $departamentos,
-    ]);
-})->name('departamentos.index');
+Route::resource('departamentos', DepartamentosController::class)
+    ->except(['show']);
 
-Route::get('/departamentos/create', function () {
-    return view('departamentos.create');
-})->name('departamentos.create');
+/*
+Route::get('/departamentos', [DepartamentosController::class, 'index'])
+    ->name('departamentos.index');
 
-Route::post('/departamentos', function (Request $request) {
-    $validated = $request->validate([
-        'codigo' => 'required|digits:2|unique:departamentos,codigo',
-        'denominacion' => 'required|max:255',
-    ]);
+Route::get('/departamentos/create', [DepartamentosController::class, 'create'])
+    ->name('departamentos.create');
 
-    DB::insert('INSERT INTO departamentos (codigo, denominacion)
-                VALUES (?, ?)', [
-        $validated['codigo'],
-        $validated['denominacion'],
-    ]);
+Route::post('/departamentos', [DepartamentosController::class, 'store'])
+    ->name('departamentos.store');
 
-    return redirect()->route('departamentos.index');
-})->name('departamentos.store');
+Route::get('/departamentos/{id}/edit', [DepartamentosController::class, 'edit'])
+    ->name('departamentos.edit');
 
-Route::delete('/departamentos/{id}', function ($id) {
-    DB::delete('DELETE FROM departamentos WHERE id = ?', [$id]);
-    return redirect()->route('departamentos.index');
-})->name('departamentos.destroy');
+Route::put('/departamentos/{id}', [DepartamentosController::class, 'update'])
+    ->name('departamentos.update');
 
-Route::get('/departamentos/{id}/edit', function ($id) {
-    $departamentos = DB::select('SELECT * FROM departamentos WHERE id = ?', [$id]);
-    if (count($departamentos) === 0) {
-        abort(404);
-    }
-    $departamento = $departamentos[0];
-    return view('departamentos.edit', [
-        'departamento' => $departamento,
-    ]);
-})->name('departamentos.edit');
-
-Route::put('/departamentos/{id}', function ($id) {
-    $validated = request()->validate([
-        'codigo' => 'required|digits:2|unique:departamentos,codigo,' . $id,
-        'denominacion' => 'required|max:255',
-    ]);
-
-    DB::update('UPDATE departamentos
-                   SET codigo = ?,
-                       denominacion = ?
-                 WHERE id = ?', [
-        $validated['codigo'],
-        $validated['denominacion'],
-        $id,
-    ]);
-
-    return redirect()->route('departamentos.index');
-})->name('departamentos.update');
+Route::delete('/departamentos/{id}', [DepartamentosController::class, 'destroy'])
+    ->name('departamentos.destroy');
+*/
 
 Route::get('/empleados', function () {
     $empleados = DB::select('SELECT empleados.*, codigo, denominacion
