@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\DepartamentosController;
+use App\Http\Controllers\DepartamentoController;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,11 +29,10 @@ Route::get('/misaludo/{nombre}/{apellidos?}', function ($nombre, $apellidos = 'L
     ]);
 });
 
-Route::resource('departamentos', DepartamentosController::class)
-    ->except(['show']);
+Route::resource('departamentos', DepartamentoController::class);
 
 /*
-Route::get('/departamentos', [DepartamentosController::class, 'index'])
+Route::get('/departamentos', [DepartamentoController::class, 'index'])
     ->name('departamentos.index');
 
 Route::get('/departamentos/create', [DepartamentosController::class, 'create'])

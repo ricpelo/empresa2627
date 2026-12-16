@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-class DepartamentosController extends Controller
+class DepartamentoController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -52,7 +52,11 @@ class DepartamentosController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $departamento = DB::select('SELECT * FROM departamentos WHERE id = ?', [$id]);
+        abort_if(count($departamento) === 0, 404);
+        return view('departamentos.show', [
+            'departamento' => $departamento[0],
+        ]);
     }
 
     /**
